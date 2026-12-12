@@ -51,6 +51,23 @@ test("Bitwarden MCP exposes credential tools and redacts runtime output", async 
     assert.equal(status.plaintextRevealEnabled, true);
     assert.equal(status.commandExecutionEnabled, true);
 
+    const privateMarker = "PRIVATE_CONFIG_MARKER_7f3a";
+    writeFileSync(configPath, `{"malformed": "${privateMarker}`);
+    const malformedStatus = await client.callTool({ name: "status", arguments: { verify_remote: false } });
+    assert.equal(malformedStatus.isError, true);
+    assert.match(malformedStatus.content[0].text, /Unable to read the private Bitwarden Agent Vault MCP config/);
+    assert.doesNotMatch(malformedStatus.content[0].text, new RegExp(privateMarker));
+    assert.doesNotMatch(malformedStatus.content[0].text, new RegExp(configPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+
+    writeFileSync(configPath, JSON.stringify({
+      defaultProjectId: "project-1",
+      allowPlaintextReveal: true,
+      allowCommandExecution: true,
+      allowedExecutables: [executable],
+    }));
+    const recoveredStatus = parseText(await client.callTool({ name: "status", arguments: { verify_remote: false } }));
+    assert.equal(recoveredStatus.ready, true);
+
     const listed = parseText(await client.callTool({ name: "list_secrets", arguments: { query: "test" } }));
     assert.equal(listed.length, 1);
     assert.equal(Object.hasOwn(listed[0], "value"), false);

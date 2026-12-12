@@ -15,6 +15,8 @@ const CONFIG_PATH = process.env.BITWARDEN_AGENT_CONFIG || path.join(homedir(), "
 const OUTPUT_LIMIT = 2 * 1024 * 1024;
 const SECRET_ENV_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SAFE_ENV_KEYS = ["HOME", "LANG", "LC_ALL", "PATH", "SHELL", "TMPDIR", "USER"];
+const CONFIG_READ_ERROR =
+  "Unable to read the private Bitwarden Agent Vault MCP config. Check that it is valid JSON and readable, then retry.";
 
 function loadConfig() {
   try {
@@ -22,7 +24,7 @@ function loadConfig() {
     return value && typeof value === "object" ? value : {};
   } catch (error) {
     if (error?.code === "ENOENT") return {};
-    throw new Error(`Invalid Bitwarden Agent Vault MCP config at ${CONFIG_PATH}: ${error.message}`);
+    throw new Error(CONFIG_READ_ERROR);
   }
 }
 
