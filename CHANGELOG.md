@@ -16,6 +16,8 @@ All notable changes to this project are documented here.
 
 - Updated the MCP SDK, Zod, and transitive HTTP and process dependencies to
   patched releases. `npm audit --omit=dev` is clean.
+- Malformed or unreadable private configuration errors no longer expose the
+  local path or parser payload.
 
 ## 0.2.0 - 2026-07-09
 
