@@ -268,7 +268,7 @@ server.registerTool(
       const result = {
         ready: true,
         bws: findBws(),
-        credentialSource: process.env.BWS_ACCESS_TOKEN ? "environment" : "macOS Keychain",
+        credentialSource: process.env.BWS_ACCESS_TOKEN?.trim() ? "environment" : "macOS Keychain",
         plaintextRevealEnabled: config.allowPlaintextReveal === true,
         commandExecutionEnabled:
           config.allowCommandExecution === true &&
@@ -389,7 +389,7 @@ server.registerTool(
         return textResult({ action: "updated", secret: metadata(updated) });
       }
       const args = ["secret", "create", key, value, resolvedProjectId];
-      if (note) args.push("--note", note);
+      if (note !== undefined) args.push("--note", note);
       const created = parseJson(await runBws(args, { sensitive: [value] }), "secret create");
       return textResult({ action: "created", secret: metadata(created) });
     } catch (error) {

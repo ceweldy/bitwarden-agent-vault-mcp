@@ -72,6 +72,13 @@ test("Bitwarden MCP exposes credential tools and redacts runtime output", async 
     assert.equal(stored.action, "updated");
     assert.equal(JSON.stringify(stored).includes("rotated-test-secret"), false);
 
+    const createdWithEmptyNote = parseText(await client.callTool({
+      name: "store_secret",
+      arguments: { key: "NEW_API_KEY", value: "new-test-secret", project_id: "project-1", note: "" },
+    }));
+    assert.equal(createdWithEmptyNote.action, "created");
+    assert.equal(createdWithEmptyNote.secret.note, "");
+
     const run = parseText(await client.callTool({
       name: "run_with_secrets",
       arguments: {

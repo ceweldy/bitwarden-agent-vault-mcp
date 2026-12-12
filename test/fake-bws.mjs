@@ -30,7 +30,14 @@ if (command[0] === "project" && command[1] === "list") {
 } else if (command[0] === "secret" && command[1] === "list") {
   process.stdout.write(JSON.stringify([secret]));
 } else if (command[0] === "secret" && command[1] === "create") {
-  process.stdout.write(JSON.stringify({ ...secret, id: "secret-created", key: command[2], value: command[3] }));
+  const noteIndex = command.indexOf("--note");
+  process.stdout.write(JSON.stringify({
+    ...secret,
+    id: "secret-created",
+    key: command[2],
+    value: command[3],
+    note: noteIndex === -1 ? "test fixture" : command[noteIndex + 1],
+  }));
 } else if (command[0] === "secret" && command[1] === "edit") {
   const valueIndex = command.indexOf("--value");
   process.stdout.write(JSON.stringify({ ...secret, value: command[valueIndex + 1] }));
