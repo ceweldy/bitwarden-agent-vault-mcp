@@ -9,6 +9,13 @@ All notable changes to this project are documented here.
 - Renamed the public project and display title to `Bitwarden Agent Vault MCP`
   for clearer MCP discoverability while preserving the stable
   `bitwarden-agent-vault` plugin ID.
+- Empty secret notes are preserved when creating a secret, matching the
+  update path, and status treats whitespace-only environment tokens as absent.
+
+### Security
+
+- Updated the MCP SDK, Zod, and transitive HTTP and process dependencies to
+  patched releases. `npm audit --omit=dev` is clean.
 
 ## 0.2.0 - 2026-07-09
 
